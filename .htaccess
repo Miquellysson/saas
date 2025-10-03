@@ -1,0 +1,33 @@
+# --- Clean .htaccess for victorfarmafacil.com (root) ---
+
+# Correct MIME for PWA manifest
+AddType application/manifest+json .webmanifest
+
+# Security
+Options -Indexes
+
+# Entry files
+DirectoryIndex index.php index.html
+
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  # IMPORTANT: base at domain root. If your app is in a subfolder, change to /subpasta/
+  RewriteBase /
+
+  # Bypass static files and PWA assets
+  RewriteCond %{REQUEST_URI} ^/(assets|storage|uploads|sw\.js|manifest(\-admin)?\.webmanifest)$ [NC]
+  RewriteRule ^ - [L]
+
+  # If request is an existing file or directory, serve it
+  RewriteCond %{REQUEST_FILENAME} -f [OR]
+  RewriteCond %{REQUEST_FILENAME} -d
+  RewriteRule ^ - [L]
+
+  # Otherwise route to index.php
+  RewriteRule ^ index.php [L]
+</IfModule>
+
+# Disable LSCache (optional, avoids caching HTML while configuring)
+<IfModule LiteSpeed>
+  CacheDisable public /
+</IfModule>
