@@ -13,3 +13,98 @@ header, footer { background:#fff; padding:12px 16px; border-bottom:1px solid #ee
 .right { margin-left:auto; }
 .table { width:100%; border-collapse: collapse; }
 .table th, .table td { border-bottom:1px solid #eee; padding:8px; text-align:left; }
+
+/* === BASE PARA CORES DINÂMICAS === */
+.hero-section {
+    padding: 4rem 0;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+}
+
+.hero-title {
+    font-size: 2.5rem;
+    font-weight: 700;
+    margin-bottom: 1rem;
+}
+
+.hero-subtitle {
+    font-size: 1.2rem;
+    margin-bottom: 2rem;
+    opacity: 0.9;
+}
+
+.btn-add-cart,
+.btn-checkout {
+    padding: 0.75rem 2rem;
+    font-weight: 600;
+    border-radius: 8px;
+    text-decoration: none;
+    display: inline-block;
+    border: none;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.category-chip {
+    padding: 0.5rem 1rem;
+    border-radius: 20px;
+    border: 2px solid #e5e7eb;
+    background: white;
+    color: #6b7280;
+    text-decoration: none;
+    transition: all 0.3s ease;
+    margin: 0.25rem;
+    display: inline-block;
+}
+
+.topbar {
+    padding: 0.75rem 0;
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+    backdrop-filter: blur(10px);
+}
+
+.cart-badge {
+    position: absolute;
+    top: -8px;
+    right: -8px;
+    padding: 0.25rem 0.5rem;
+    border-radius: 50%;
+    font-size: 0.75rem;
+    font-weight: 700;
+    min-width: 20px;
+    text-align: center;
+}
+
+/* Cores padrão que serão sobrescritas pelo CSS dinâmico */
+:root {
+    --hero-bg-color: #dc2626;
+    --hero-text-color: #ffffff;
+    --button-bg-color: #dc2626;
+    --button-hover-color: #b91c1c;
+    --button-text-color: #ffffff;
+    --accent-color: #f59e0b;
+}
+
+.a2hs-banner {
+    position: fixed;
+    bottom: 20px;
+    left: 20px;
+    right: 20px;
+    background: rgba(0,0,0,0.9);
+    color: white;
+    padding: 1rem;
+    border-radius: 10px;
+    z-index: 9999;
+    text-align: center;
+}
+
+@media (min-width: 768px) {
+    .a2hs-banner {
+        left: auto;
+        right: 20px;
+        width: 350px;
+    }
+}

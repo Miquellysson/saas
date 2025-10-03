@@ -33,6 +33,9 @@ function admin_header($title='Admin'){
   echo '<a class="'.($cur==='products.php'?'active':'').'" href="products.php"><i class="fa-solid fa-pills"></i>Produtos</a>';
   echo '<a class="'.($cur==='categories.php'?'active':'').'" href="categories.php"><i class="fa-solid fa-tags"></i>Categorias</a>';
   echo '<a class="'.($cur==='customers.php'?'active':'').'" href="customers.php"><i class="fa-solid fa-users"></i>Clientes</a>';
+  // Novo menu para configurações visuais:
+echo '<a class="'.($cur==='visual_settings.php'?'active':'').'" href="visual_settings.php"><i class="fa-solid fa-palette"></i>Configurações Visuais</a>';
+
   echo '<a class="'.($cur==='users.php'?'active':'').'" href="users.php"><i class="fa-solid fa-user-shield"></i>Usuários</a>';
   echo '</nav></aside><main class="admin-main">';
 }

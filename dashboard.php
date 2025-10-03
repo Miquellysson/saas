@@ -31,7 +31,7 @@ if (!function_exists('validate_email')){
 $pdo = db();
 require_admin();
 
-admin_header('Dashboard');
+admin_header('Dashboard', true, true);
 
 // KPIs
 $counts = ['orders'=>0,'customers'=>0,'products'=>0,'categories'=>0];

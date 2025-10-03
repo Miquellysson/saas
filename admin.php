@@ -36,7 +36,7 @@ $allowed = ['login','logout','dashboard','settings','api_ping'];
 if (!in_array($route, $allowed, true)) $route = is_admin() ? 'dashboard' : 'login';
 
 /* ===== Layout ===== */
-function admin_header($title='Admin - FarmaFixed', $withLayout=true){
+function admin_header($title='Admin - FarmaFixed', $withLayout=true, $withWhiteBg=false){
   $logo = find_logo_path();
   $cfg  = function_exists('cfg') ? cfg() : [];
   $storeName = setting_get('store_name', $cfg['store']['name'] ?? 'Farma Fácil');
@@ -90,7 +90,7 @@ function admin_header($title='Admin - FarmaFixed', $withLayout=true){
     document.addEventListener("click",async e=>{var b=e.target.closest("[data-action=install-app]"); if(!b||!deferred) return; deferred.prompt(); try{await deferred.userChoice;}catch(_){ } deferred=null; b.classList.add("hidden");});
   })();
   </script>';
-  echo '</head><body>';
+  echo '</head><body class="'.($withWhiteBg ? 'bg-white' : '').'">';
 
   // Topbar
   echo '<div class="topbar sticky top-0 z-40 border-b border-[var(--line)]">';
@@ -121,10 +121,10 @@ function admin_header($title='Admin - FarmaFixed', $withLayout=true){
     };
     echo '    <a class="'.$active(['dashboard.php']).'" href="dashboard.php"><i class="fa-solid fa-gauge-high"></i><span>Dashboard</span></a>';
     echo '    <a class="'.$active(['orders.php']).'" href="orders.php"><i class="fa-solid fa-receipt"></i><span>Pedidos</span></a>';
-    echo '    <a class="'.$active(['products.php']).'" href="products.php"><i class="fa-solid fa-pills"></i><span>Produtos</span></a>';
-    echo '    <a class="'.$active(['categories.php']).'" href="categories.php"><i class="fa-solid fa-tags"></i><span>Categorias</span></a>';
-    echo '    <a class="'.$active(['customers.php']).'" href="customers.php"><i class="fa-solid fa-users"></i><span>Clientes</span></a>';
-    echo '    <a class="'.$active(['users.php']).'" href="users.php"><i class="fa-solid fa-user-shield"></i><span>Usuários</span></a>';
+    echo '    <a class="'.$active(['products.php']).'" href="products.php"><i class="fa-solid fa-pills"></i>Produtos</a>';
+    echo '    <a class="'.$active(['categories.php']).'" href="categories.php"><i class="fa-solid fa-tags"></i>Categorias</a>';
+    echo '    <a class="'.$active(['customers.php']).'" href="customers.php"><i class="fa-solid fa-users"></i>Clientes</a>';
+    echo '    <a class="'.$active(['users.php']).'" href="users.php"><i class="fa-solid fa-user-shield"></i>Usuários</a>';
     echo '    <a class="'.$active(['settings']).'" href="admin.php?route=settings"><i class="fa-solid fa-gear"></i><span>Configurações</span></a>';
     echo '  </nav></aside>';
     echo '  <main>';
@@ -132,6 +132,7 @@ function admin_header($title='Admin - FarmaFixed', $withLayout=true){
     echo '<div class="max-w-7xl mx-auto p-4">';
   }
 }
+
 
 /* HERO reutilizável no admin (estilo do index) */
 function admin_hero($title, $subtitle='Gerencie sua loja com rapidez', $showQuickActions=true) {
@@ -261,9 +262,14 @@ try{
   }
 
   /* ===== Dashboard ===== */
-  if ($route==='dashboard') { require_admin(); header('Location: dashboard.php'); exit; }
+if ($route==='dashboard') {
+  require_admin();
+  // Inclui o arquivo dashboard.php para renderizar o dashboard com fundo branco
+  include __DIR__.'/dashboard.php';
+  exit;
+}
 
-  /* ===== Settings (com HERO no topo) ===== */
+  /* ===== Settings (com editor de cores gradiente e imagem no hero) ===== */
   if ($route==='settings') {
     require_admin();
     $cfg  = cfg();
@@ -272,6 +278,17 @@ try{
     $phone_current   = setting_get('store_phone',   $cfg['store']['phone'] ?? '');
     $address_current = setting_get('store_address', $cfg['store']['address'] ?? '');
     $logo_current    = find_logo_path();
+
+    // Recuperar configurações visuais
+    $hero_bg_color      = setting_get('hero_bg_color', '#B91C1C');
+    $hero_gradient_start= setting_get('hero_gradient_start', '#B91C1C');
+    $hero_gradient_end  = setting_get('hero_gradient_end', '#7F1D1D');
+    $hero_text_color    = setting_get('hero_text_color', '#FFFFFF');
+    $button_bg_color    = setting_get('button_bg_color', '#B91C1C');
+    $button_hover_color = setting_get('button_hover_color', '#7F1D1D');
+    $button_text_color  = setting_get('button_text_color', '#FFFFFF');
+    $accent_color       = setting_get('accent_color', '#F59E0B');
+    $hero_image_url     = setting_get('hero_image_url', '');
 
     if ($_SERVER['REQUEST_METHOD']==='POST') {
       if (!csrf_check($_POST['csrf'] ?? '')) die('CSRF');
@@ -283,6 +300,21 @@ try{
       if (validate_email($email)) setting_set('store_email',$email);
       setting_set('store_phone',$phone);
       setting_set('store_address',$address);
+
+      // Salvar cores
+      $colors = ['hero_bg_color','hero_gradient_start','hero_gradient_end','hero_text_color','button_bg_color','button_hover_color','button_text_color','accent_color'];
+      foreach ($colors as $color_key) {
+        $color_value = sanitize_html($_POST[$color_key] ?? '');
+        if ($color_value === '' || !preg_match('/^#[a-fA-F0-9]{6}$/', $color_value)) continue;
+        setting_set($color_key, $color_value);
+      }
+
+      // Salvar URL da imagem hero
+      $hero_img_url = sanitize_html($_POST['hero_image_url'] ?? '');
+      if ($hero_img_url === '' || filter_var($hero_img_url, FILTER_VALIDATE_URL)) {
+        setting_set('hero_image_url', $hero_img_url);
+      }
+
       if (!empty($_FILES['store_logo']['name']) && $_FILES['store_logo']['error']===UPLOAD_ERR_OK) {
         $dir = __DIR__.'/storage/logo'; @mkdir($dir,0775,true);
         $ext = strtolower(pathinfo($_FILES['store_logo']['name'], PATHINFO_EXTENSION));
@@ -292,36 +324,82 @@ try{
           $rel='storage/logo/'.$fname; setting_set('store_logo_url',$rel); $logo_current=$rel;
         }
       }
-      header('Location: admin.php?route=settings&saved=1'); exit;
+
+      header('Location: admin.php?route=settings&saved=1');
+      exit;
     }
 
     admin_header('Configurações');
     admin_hero('Configurações da Loja', 'Atualize dados, logo e informações de contato');
 
     if (isset($_GET['saved'])) echo '<div class="mb-4 p-3 border border-green-200 bg-green-50 text-green-700 rounded">Salvo com sucesso.</div>';
+
     echo '<form class="card p-5 space-y-4" method="post" enctype="multipart/form-data" action="admin.php?route=settings">';
+
     echo '  <input type="hidden" name="csrf" value="'.csrf_token().'">';
+
     echo '  <div class="grid md:grid-cols-2 gap-4">';
+
     echo '    <div><label class="block text-sm mb-1">Nome do negócio</label><input class="w-full border rounded px-3 py-2" name="store_name" value="'.sanitize_html($name_current).'" required></div>';
+
     echo '    <div><label class="block text-sm mb-1">E-mail de suporte</label><input class="w-full border rounded px-3 py-2" name="store_email" type="email" value="'.sanitize_html($email_current).'"></div>';
+
     echo '    <div><label class="block text-sm mb-1">Telefone</label><input class="w-full border rounded px-3 py-2" name="store_phone" value="'.sanitize_html($phone_current).'"></div>';
+
     echo '    <div><label class="block text-sm mb-1">Endereço</label><input class="w-full border rounded px-3 py-2" name="store_address" value="'.sanitize_html($address_current).'"></div>';
+
     echo '  </div>';
+
     echo '  <div><label class="block text-sm mb-1">Logo (PNG/JPG/WEBP)</label>';
+
     if ($logo_current) echo '    <div class="mb-2"><img src="'.sanitize_html($logo_current).'" alt="logo atual" style="height:48px;border-radius:.5rem"></div>';
+
     echo '    <input type="file" name="store_logo" accept=".png,.jpg,.jpeg,.webp"></div>';
+
+    // Configurações visuais colunas colorpicker e image url
+    echo '<h2 class="text-lg font-semibold mt-6 mb-3">Configurações Visuais</h2>';
+    echo '<div class="grid grid-cols-1 md:grid-cols-2 gap-4">';
+
+    function colorInput($name, $label, $value) {
+      echo '<div>';
+      echo '<label class="block text-sm mb-1 font-medium">'.$label.'</label>';
+      echo '<input type="color" class="w-full rounded border border-gray-300 p-1" name="'.$name.'" value="'.$value.'">';
+      echo '</div>';
+    }
+
+    colorInput('hero_bg_color', 'Cor do Fundo do Hero (fallback)', $hero_bg_color);
+    colorInput('hero_gradient_start', 'Cor Inicial Gradiente do Hero', $hero_gradient_start);
+    colorInput('hero_gradient_end', 'Cor Final Gradiente do Hero', $hero_gradient_end);
+    colorInput('hero_text_color', 'Cor do Texto do Hero', $hero_text_color);
+    colorInput('button_bg_color', 'Cor de Fundo dos Botões', $button_bg_color);
+    colorInput('button_hover_color', 'Cor de Hover dos Botões', $button_hover_color);
+    colorInput('button_text_color', 'Cor do Texto dos Botões', $button_text_color);
+    colorInput('accent_color', 'Cor de Destaque (Accent)', $accent_color);
+
+    echo '<div>';
+    echo '<label class="block text-sm mb-1 font-medium">URL da Imagem do Hero (opcional)</label>';
+    echo '<input type="url" name="hero_image_url" class="w-full rounded border border-gray-300 px-2 py-1" value="'.htmlspecialchars($hero_image_url).'" placeholder="https://example.com/image.jpg">';
+    echo '</div>';
+
+    echo '</div>';
+
     echo '  <div class="pt-2 flex gap-2"><button class="btn btn-primary" type="submit"><i class="fa-solid fa-floppy-disk"></i><span> Salvar</span></button>';
+
     echo '  <a class="btn btn-ghost" target="_blank" href="index.php"><i class="fa-solid fa-store"></i><span> Loja</span></a></div>';
+
     echo '</form>';
-    admin_footer(); exit;
+
+    admin_footer();
+    exit;
   }
 
-  /* ===== Ping ===== */
+/* ===== Ping ===== */
   if ($route==='api_ping') {
     header('Content-Type: application/json; charset=utf-8'); echo json_encode(['ok'=>true,'ts'=>time()]); exit;
   }
 
-  header('Location: dashboard.php'); exit;
+header('Location: dashboard.php');
+exit;
 
 } catch (Throwable $e) {
   admin_header('Erro');

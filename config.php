@@ -5,9 +5,9 @@
 
 // Banco de Dados
 if (!defined('DB_HOST'))    define('DB_HOST', 'localhost');
-if (!defined('DB_NAME'))    define('DB_NAME', 'u100060033_farmav6');
-if (!defined('DB_USER'))    define('DB_USER', 'u100060033_farmav6');
-if (!defined('DB_PASS'))    define('DB_PASS', 'Arka2025!@#');
+if (!defined('DB_NAME'))    define('DB_NAME', 'u100060033_app0310');
+if (!defined('DB_USER'))    define('DB_USER', 'u100060033_app0310');
+if (!defined('DB_PASS'))    define('DB_PASS', 'Arkaleads2025!@#');
 if (!defined('DB_CHARSET')) define('DB_CHARSET', 'utf8mb4');
 
 // Idioma padrão
